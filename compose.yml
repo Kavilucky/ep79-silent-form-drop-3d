@@ -1,0 +1,71 @@
+name: form-canary-demo
+x-canary-env: &canary-env
+  PGHOST: db
+  PGDATABASE: canary
+  PGUSER: canary
+  PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+  CANARY_SECRET: ${CANARY_SECRET:?set CANARY_SECRET}
+  TEST_MAIL_TO: test@example.invalid
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: canary
+      POSTGRES_USER: canary
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U canary -d canary"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:8025:8025"]
+  site:
+    build: .
+    command: ["python","site.py"]
+    environment:
+      <<: *canary-env
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_FROM: site@example.invalid
+      DEMO_REAL_MAIL_TO: real@example.invalid
+    ports: ["127.0.0.1:18080:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+      mailpit: {condition: service_started}
+  monitor:
+    build: .
+    environment:
+      <<: *canary-env
+      FORM_URL: http://site:8080/
+      FORM_POST_URL: http://site:8080/form
+      PROBE_API_TOKEN: ${PROBE_API_TOKEN:?set PROBE_API_TOKEN}
+      CALLBACK_SECRET: ${CALLBACK_SECRET:-}
+      MAILPIT_URL: http://mailpit:8025
+      INBOX_MODE: mailpit
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    ports: ["127.0.0.1:18081:8081"]
+    depends_on:
+      db: {condition: service_healthy}
+      site: {condition: service_started}
+  n8n:
+    image: ${N8N_IMAGE:-docker.n8n.io/n8nio/n8n:latest}
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_HOST: localhost
+      N8N_PROTOCOL: http
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: ${TIMEZONE:-Europe/Moscow}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      monitor: {condition: service_started}
+volumes:
+  data:
+  n8n_data:

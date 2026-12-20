@@ -1,0 +1,20 @@
+КОНТРОЛЬ ЗАЯВОК С САЙТА — ЭП. 79
+
+Состав: compose.yml, Dockerfile, core.py, db.py, site.py, monitor.py, schema.sql, init_env.py, form_canary_n8n.json, .env.example, cloudflared.example.yml, QUICKSTART.md.
+
+1. На отдельном тестовом Linux VPS установите Docker Compose и Python 3.10+. В распакованной папке:
+   python3 init_env.py
+   docker compose up -d --build
+2. Откройте n8n http://127.0.0.1:5678/ через локальный доступ/SSH-туннель, импортируйте form_canary_n8n.json. Создайте HTTP Header Auth (Authorization: Bearer <PROBE_API_TOKEN из .env>) и выберите в HTTP Request. Запустите ручной тест.
+3. Проверяйте форму http://127.0.0.1:18080/, контрольный ящик Mailpit http://127.0.0.1:8025/. После успешной проверки активируйте часовой Schedule Trigger.
+4. Для своего сайта настройте подписанные тестовые сессии, отдельную таблицу PostgreSQL, контрольный ящик, SMTP и IMAP. Telegram опционален. Если нужен входящий callback с другого сервера, настройте Cloudflare Tunnel строго на /callback, секрет и домен отдельно. Все детали в QUICKSTART.md.
+5. Копии по правилу 3-2-1, секреты не публиковать. Без подписки на платформу мониторинга; VPS/домен/почта могут оплачиваться отдельно.
+
+29 локальных тестов прошли. Реальный Docker, n8n, PostgreSQL, Python Playwright, Mailpit, IMAP, Telegram и Cloudflare Tunnel на VPS не запускались. Шаблон требует стендовой приемки.
+
+Исходники: https://github.com/Kavilucky/ep79-silent-form-drop-3d
+VPS: Timeweb Cloud https://timeweb.cloud/r/nf413716 (ПАРТНЁРСКАЯ ССЫЛКА: автор получает вознаграждение; условия проверяйте при заказе).
+
+ВОПРОСЫ И ВНЕДРЕНИЕ ПОД КЛЮЧ
+Канал: @ByteAutomate_AI
+Контакт: @konstantin_100

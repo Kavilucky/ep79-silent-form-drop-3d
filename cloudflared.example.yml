@@ -1,0 +1,9 @@
+# Пример локально управляемого Cloudflare Tunnel. Требуются собственные UUID,
+# домен, файл credentials и при необходимости политика Cloudflare Access.
+tunnel: YOUR_TUNNEL_UUID
+credentials-file: /path/to/YOUR_TUNNEL_UUID.json
+ingress:
+  - hostname: canary.example.com
+    path: ^/callback$
+    service: http://localhost:18081
+  - service: http_status:404

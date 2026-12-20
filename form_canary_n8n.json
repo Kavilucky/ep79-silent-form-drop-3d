@@ -1,0 +1,11 @@
+{
+ "name": "Контроль формы каждый час",
+ "active": false,
+ "nodes": [
+  {"parameters":{"rule":{"interval":[{"field":"hours","hoursInterval":1}]}},"id":"f37fe21a-c554-4df4-8460-54cd94ac8b96","name":"Каждый час","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,0]},
+  {"parameters":{},"id":"ce1e36a6-bc7e-41b0-8c22-311af7f143e6","name":"Ручной тест","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,180]},
+  {"parameters":{"method":"POST","url":"http://monitor:8081/run","authentication":"genericCredentialType","genericAuthType":"httpHeaderAuth","options":{"timeout":240000}},"id":"29b96060-254f-4170-9bea-8e232520b854","name":"Контроль HTTP и браузера","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[260,80]}
+ ],
+ "connections":{"Каждый час":{"main":[[{"node":"Контроль HTTP и браузера","type":"main","index":0}]]},"Ручной тест":{"main":[[{"node":"Контроль HTTP и браузера","type":"main","index":0}]]}},
+ "settings":{"executionOrder":"v1"}
+}
